@@ -1,0 +1,24 @@
+# What graphify indexes: the library source, and nothing else -- `src/` and every
+# `packages/*/src/`, `coordinaxs.hypothesis` included.
+#
+# Committed, and read by both `extract` and `update`, so a fresh clone (which is what CI and the
+# weekly drift job are) rebuilds the same graph as a working checkout. The scope that
+# `extract --code-only` uses lives in an untracked cache and would not survive the trip.
+#
+# An allowlist rather than a list of exclusions, so a new top-level folder, a new workspace
+# package's tests or docs, or a new config file is out by default and cannot grow the committed
+# graph. A new package under `packages/` is picked up with no edit here.
+#
+# Tests are out on purpose: they were the largest single part of the graph, and the file is
+# rewritten on every code commit. `tests/` mirrors the source layout and each package's `tests/`
+# mirrors its `src/`, so grep finds them. The cost is that graphify's "which tests cover this
+# symbol" lookups find nothing.
+#
+# Written in four lines because git ignores a re-include under an excluded parent: `/*` then
+# `!/packages/*/src/` alone ignores `packages/` and so everything below it, and the graph comes
+# out empty. `/packages/` is re-included first, then its children are ignored again.
+/*
+!/src/
+!/packages/
+/packages/*/*
+!/packages/*/src/
