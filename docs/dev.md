@@ -71,6 +71,22 @@ uv run nox -s docs
 
 If your change affects multiple packages or shared semantics, run the broader checks earlier rather than relying on a narrow path-only test run.
 
+## Code Graph
+
+`graphify-out/graph.json` is a committed [graphify](https://github.com/Graphify-Labs/graphify) map of the library's symbols and the relationships between them — the architectural hubs, and which subsystem each symbol belongs to. Extraction is local tree-sitter parsing: no model call, and nothing leaves your machine. It covers the library's code and nothing else — `src/coordinax` and each `packages/*/src`; `.graphifyignore` is an allowlist, so tests, docs, scripts, READMEs and config are out. Tests are not indexed, so the graph cannot say which tests cover a symbol; grep is the answer there.
+
+Query it instead of grepping:
+
+```bash
+graphify query "how are vectors converted between representations"   # a scoped subgraph
+graphify explain "AbstractChart"                                     # one symbol and its neighbours
+graphify path "AbstractVector" "AbstractChart"                       # how two things connect
+```
+
+The commit checks rebuild the graph, and like a formatter the hook stops the commit rather than staging for you: `git add graphify-out/graph.json` and commit again. A rebuild that rewrites the graph in a working checkout is expected — graphify's output depends on which files are on disk, so an installed package's generated `_version.py` is enough to move community numbering even though no symbol comes from it.
+
+The same commit hook registers the merge driver that lets two branches which both changed the graph merge cleanly, so once the hook has run in your clone (a commit, or `prek run graphify-update`) there is nothing to set up. The link below is absolute because the docs build cannot link outside `docs/`; on a branch, read `.github/CONTRIBUTING.md` in your checkout. Installing the pinned tool to query it, the escapes (`SKIP=graphify-update`, `GRAPHIFY_FORCE=1`) and what to do when the graph conflicts in a merge are in [CONTRIBUTING.md](https://github.com/GalacticDynamics/coordinax/blob/main/.github/CONTRIBUTING.md#the-code-graph).
+
 ## Nox Sessions
 
 The authoritative session definitions live in the repository root `noxfile.py`. The most useful sessions are:

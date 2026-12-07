@@ -34,6 +34,31 @@ uv run nox -s "ty(package='hypothesis')"
 
 Always `uv run` — never bare `python` or `pytest`.
 
+## Code graph
+
+This repository has a committed [graphify](https://github.com/Graphify-Labs/graphify) knowledge graph at `graphify-out/graph.json`: every symbol, the links between them, the architectural hubs, and which subsystem each symbol belongs to. It is built from the source by tree-sitter, so it is as current as the last commit.
+
+Querying it is cheaper and more accurate than grepping. The rules:
+
+- For any question about this codebase, query the graph **before** your first grep, glob or source-file read:
+  - `graphify query "<question>"` — a scoped subgraph for a plain-language question
+  - `graphify explain "<symbol>"` — one symbol and its neighbours
+  - `graphify path "<A>" "<B>"` — how two things connect
+  - `graphify-out/GRAPH_REPORT.md` — hubs and subsystems, for broad architecture review only
+
+  Read source files for the lines a query has already located, not to find them.
+
+- Put this rule in every subagent prompt you write that explores the code. A subagent that greps from scratch undoes the point of the graph.
+- The graph covers the library's code and nothing else: `src/coordinax` and each `packages/*/src`. [`.graphifyignore`](.graphifyignore) is an allowlist, so tests, docs, scripts, the noxfile, READMEs and config are all out. **Tests are not indexed**, so the graph cannot say which tests cover a symbol; `tests/` mirrors the source layout, so grep finds them where the code they test lives. A symbol missing from the graph because it lives in a test, a script or a docs page is not a stale graph.
+- After changing code, refresh it: `PYTHONHASHSEED=0 graphify update . --force` — tree-sitter only, no model call, no network. `--force` keeps your rebuild equal to the one the commit hook and CI produce; without it the rebuild is incremental and drifts.
+- Use the pinned release, the one in [`.pre-commit-config.yaml`](.pre-commit-config.yaml), so your rebuild clusters the same way the hook does: `uvx --python 3.12 --from graphifyy==0.9.127 graphify ...`. The Python version is part of the pin: graphifyy needs `>=3.11.5,<3.15`, and `uv`'s own default can be outside that.
+- Ignore `built_at_commit` in the graph, and `GRAPH_REPORT.md`'s "built from commit … compare to check if the graph is stale". `update` leaves that field alone when nothing changed and sets it to the current HEAD whenever it rebuilds, so it names whichever commit last rebuilt the graph and is not a staleness signal. Do not rebuild on the strength of it.
+- `graphify-out/graph.json` is generated. Do not read it directly, do not review it in a diff, and do not hand-resolve a conflict in it: rebuild it instead.
+- A rebuild that rewrites the graph in this checkout is **expected** once the package has been installed or the tests have been run here: graphify's output depends on which files are on disk, and a generated `_version.py` is enough to move community numbering even though no symbol comes from it. Stage it and commit; it is not a bug and not a reason to skip the hook.
+- Skip the graph only when the task is about the graph tooling itself being stale or wrong, or when asked to. An uncommitted or just-rebuilt graph file is normal and is not a reason to skip it.
+
+The commit hook rebuilds it, and like a formatter it stops the commit rather than staging for you: `git add graphify-out/graph.json` and commit again. `SKIP=graphify-update git commit ...` skips it once. The full contributor story, including the merge driver (the hook registers it) and what to do when the graph conflicts in a merge, is in [CONTRIBUTING.md](.github/CONTRIBUTING.md#the-code-graph).
+
 ## Workspace Layout
 
 A UV workspace: one regular package plus a `coordinaxs` PEP 420 namespace.
