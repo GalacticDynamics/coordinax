@@ -85,7 +85,7 @@ graphify path "AbstractVector" "AbstractChart"                       # how two t
 
 The commit checks rebuild the graph, and like a formatter the hook stops the commit rather than staging for you: `git add graphify-out/graph.json` and commit again. A rebuild that rewrites the graph in a working checkout is expected — graphify's output depends on which files are on disk, so an installed package's generated `_version.py` is enough to move community numbering even though no symbol comes from it.
 
-The same commit hook registers the merge driver that lets two branches which both changed the graph merge cleanly, so there is nothing to set up beforehand. Installing the pinned tool to query it, the escapes (`SKIP=graphify-update`, `GRAPHIFY_FORCE=1`) and what to do when the graph conflicts in a merge are in [CONTRIBUTING.md](https://github.com/GalacticDynamics/coordinax/blob/main/.github/CONTRIBUTING.md#the-code-graph).
+The same commit hook registers the merge driver that lets two branches which both changed the graph merge cleanly, so once the hook has run in your clone (a commit, or `prek run graphify-update`) there is nothing to set up. The link below is absolute because the docs build cannot link outside `docs/`; on a branch, read `.github/CONTRIBUTING.md` in your checkout. Installing the pinned tool to query it, the escapes (`SKIP=graphify-update`, `GRAPHIFY_FORCE=1`) and what to do when the graph conflicts in a merge are in [CONTRIBUTING.md](https://github.com/GalacticDynamics/coordinax/blob/main/.github/CONTRIBUTING.md#the-code-graph).
 
 ## Nox Sessions
 

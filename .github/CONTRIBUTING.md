@@ -103,7 +103,7 @@ Then query it:
 graphify query "how are vectors converted between representations"   # a scoped subgraph
 graphify explain "AbstractChart"                                     # one symbol and its neighbours
 graphify path "AbstractVector" "AbstractChart"                       # how two things connect
-open graphify-out/graph.html                                         # the clickable graph
+python -m webbrowser graphify-out/graph.html                         # the clickable graph (any OS)
 ```
 
 `path` follows edge direction, so a pair that connects one way may report "No directed path found" the other; put `--undirected` after the two names to ignore direction.
