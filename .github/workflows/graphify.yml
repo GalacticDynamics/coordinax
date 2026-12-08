@@ -8,9 +8,9 @@ name: Refresh code graph
 # graph on every operating system, and two writers on different platforms would rewrite each
 # other's graph every week. The commit hook rebuilds only on Linux, so a commit made on macOS or
 # Windows can leave the graph behind the code; the pull request this job opens brings it up to
-# date. Nor is a build reproducible across a built checkout and a fresh clone -- a generated
-# `_version.py` is enough to move community numbering, even though no symbol comes from it -- so a
-# Linux commit from a working environment can also open one that only renumbers communities. That
+# date. Nor is a build reproducible across a working checkout and a fresh clone if the
+# checkout holds an extra untracked, unignored `.py` or `.pyi` file under an indexed `src/` tree,
+# which is enough to move community numbering even though no committed symbol comes from it. That
 # is the job working, and a graph that already matches opens nothing.
 
 on:
