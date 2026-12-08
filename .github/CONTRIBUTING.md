@@ -110,7 +110,7 @@ python -m webbrowser graphify-out/graph.html                         # the click
 
 Day to day:
 
-- On Linux the rebuild runs with your other commit checks. Like a formatter, it rebuilds and stops the commit; `git add graphify-out/graph.json` and commit again. On macOS and Windows it does nothing. If you rebuild there to query current code, run `git restore graphify-out/graph.json` before you commit, so your platform's form of the graph does not land.
+- On Linux the rebuild runs with your other commit checks. Like a formatter, it rebuilds and stops the commit; `git add graphify-out/graph.json` and commit again. On macOS and Windows it only registers the merge driver and leaves the graph alone. If you rebuild there to query current code, run `git restore graphify-out/graph.json` before you commit, so your platform's form of the graph does not land.
 - Commit without rebuilding: `SKIP=graphify-update git commit ...`. A clone that only ever commits that way never registers the merge driver; register it by hand:
 
   ```bash
