@@ -91,7 +91,7 @@ to check all files.
 
 It covers the library's code and nothing else: `src/coordinax` and each `packages/*/src`. [`.graphifyignore`](../.graphifyignore) is an allowlist, so tests, docs, scripts, READMEs and config are out, and a new workspace package is picked up with no edit. **Tests are not indexed**, so the graph cannot say which tests cover a symbol; `tests/` mirrors the source layout, so grep finds them where the code they test lives.
 
-The graph is committed, and the commit checks rebuild it; the same hook registers the merge driver that lets two branches which both changed the graph merge cleanly. The first hook run in a clone (a commit, or `prek run graphify-update`) registers it, so there is nothing to set up beforehand. To query it, install the pinned release, on a Python graphify supports (`>=3.11.5,<3.15`):
+The graph is committed, and the commit checks rebuild it **on Linux**; the same hook registers the merge driver that lets two branches which both changed the graph merge cleanly. On macOS and Windows the hook leaves the graph alone, because graphify builds a slightly different graph on each operating system and the weekly job, which runs on Linux, would rewrite it back. So the committed graph is current to the last Linux build, and the weekly job catches up what was committed elsewhere. The first hook run in a clone (a commit, or `prek run graphify-update`) registers it, so there is nothing to set up beforehand. To query it, install the pinned release, on a Python graphify supports (`>=3.11.5,<3.15`):
 
 ```bash
 uv tool install --python 3.12 "graphifyy==0.9.127"
@@ -110,7 +110,7 @@ python -m webbrowser graphify-out/graph.html                         # the click
 
 Day to day:
 
-- The rebuild runs with your other commit checks. Like a formatter, it rebuilds and stops the commit; `git add graphify-out/graph.json` and commit again.
+- On Linux the rebuild runs with your other commit checks. Like a formatter, it rebuilds and stops the commit; `git add graphify-out/graph.json` and commit again. On macOS and Windows it only registers the merge driver and leaves the graph alone. If you rebuild there to query current code, run `git restore graphify-out/graph.json` before you commit, so your platform's form of the graph does not land.
 - Commit without rebuilding: `SKIP=graphify-update git commit ...`. A clone that only ever commits that way never registers the merge driver; register it by hand:
 
   ```bash
@@ -123,8 +123,9 @@ Day to day:
 - If a rebuild is ever refused because the graph would shrink — you deleted code — use `GRAPHIFY_FORCE=1 git commit ...`. It usually just shrinks and says nothing.
 - If the graph ever conflicts in a merge, rebuild rather than edit it: `rm graphify-out/graph.json && PYTHONHASHSEED=0 graphify update . --force && git add graphify-out/graph.json` (POSIX shell).
 - A changed `graph.json` in a pull request is generated output. It is one line, collapsed by GitHub, and is not reviewed.
-- The rebuild will rewrite the graph the first time you commit from a working environment, and the weekly `Refresh code graph` job may rewrite it back. That is expected, not a bug: graphify's output depends on which files are on disk, so a built checkout and a fresh clone disagree about community numbering even though every symbol is identical. A generated `src/coordinax/_version.py` alone does it. Stage it and commit.
-- The graph the repository carries is the fresh-clone flavour, because that is what CI and the weekly job reproduce. To rebuild that flavour deliberately — before a release, say, or after a rebase — clone the repository somewhere outside this tree and build there, from scratch, since anything extra on disk changes the result and a rebuild on top of an existing graph numbers its communities differently:
+- The weekly `Refresh code graph` job runs on Linux and brings the graph up to date with commits made on macOS or Windows, where the hook does not rebuild; merge the pull request it opens.
+- On Linux, the rebuild will rewrite the graph the first time you commit from a working environment, and the weekly job may rewrite it back. That is expected, not a bug: graphify's output depends on which files are on disk, so a built checkout and a fresh clone disagree about community numbering even though every symbol is identical. Any extra untracked, unignored `.py` or `.pyi` file under an indexed `src/` tree does it (the generated `_version.py` files are gitignored here, so they do not); find such a file with `git ls-files --others --exclude-standard -- '*.py' '*.pyi'`. Stage the result and commit.
+- The graph the repository carries is the Linux fresh-clone flavour, because that is what CI and the weekly job reproduce. To rebuild that flavour deliberately (on Linux, or in a Linux container where you clone the repository inside it) — before a release, say, or after a rebase — clone the repository somewhere outside this tree and build there, from scratch, since anything extra on disk changes the result and a rebuild on top of an existing graph numbers its communities differently:
 
   ```bash
   git clone --no-hardlinks . ../coordinax-graph-build
